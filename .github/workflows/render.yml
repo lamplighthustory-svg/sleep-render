@@ -1,0 +1,88 @@
+name: render
+
+on:
+  push:
+    paths: ['job/job.json']
+  workflow_dispatch:
+
+concurrency:
+  group: render
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: pip install -q numpy scipy pillow
+      - name: Render seamless loop
+        run: |
+          SEED=$(jq -r '.seed' job/job.json)
+          SEC=$(jq -r '.loop_seconds // 10' job/job.json)
+          python render/video.py --seed "$SEED" --seconds "$SEC" --out loop.mp4 --thumb thumb.png
+          ls -la loop.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loop
+          path: |
+            loop.mp4
+            thumb.png
+          retention-days: 1
+
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: pip install -q numpy scipy
+      - name: Synthesize audio
+        run: |
+          MIN=$(jq -r '.audio_minutes // 60' job/job.json)
+          SEED=$(jq -r '.seed' job/job.json)
+          RAAG=$(jq -r '.raag // "bhupali"' job/job.json)
+          SA=$(jq -r '.sa // 138.59' job/job.json)
+          python render/audio.py --minutes "$MIN" --seed "$SEED" --raag "$RAAG" --sa "$SA" --out audio.wav
+          ffmpeg -y -loglevel error -i audio.wav -c:a flac audio.flac
+          ffmpeg -hide_banner -i audio.flac -af ebur128=framelog=quiet -f null - 2>&1 | grep -A3 "Integrated" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio
+          path: audio.flac
+          retention-days: 1
+
+  mux:
+    needs: [video, audio]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - uses: actions/download-artifact@v4
+        with: { name: loop }
+      - uses: actions/download-artifact@v4
+        with: { name: audio }
+      - name: Loop to full length and mux
+        run: |
+          TOTAL=$(jq -r '(.hours * 3600) | floor' job/job.json)
+          NAME=$(jq -r '.name' job/job.json)
+          ffmpeg -y -loglevel error -stream_loop -1 -i loop.mp4 -stream_loop -1 -i audio.flac \
+            -map 0:v -map 1:a -t "$TOTAL" -c:v copy \
+            -af "afade=t=in:d=5,afade=t=out:st=$((TOTAL-10)):d=10" -c:a aac -b:a 160k \
+            -movflags +faststart "$NAME.mp4"
+          cp thumb.png "$NAME.png"
+          echo "SIZE: $(du -h "$NAME.mp4" | cut -f1)"
+          ffprobe -v error -show_entries format=duration -of default=nw=1 "$NAME.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final
+          path: |
+            *.mp4
+            *.png
+          retention-days: 3

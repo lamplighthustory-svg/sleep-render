@@ -1,0 +1,9 @@
+{
+  "name": "test_15min",
+  "hours": 0.25,
+  "audio_minutes": 10,
+  "seed": 1,
+  "raag": "bhupali",
+  "sa": 138.59,
+  "loop_seconds": 10
+}
