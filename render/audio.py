@@ -120,7 +120,7 @@ def piece(dur, seed, raag, SA):
     ir = lp(ir, 4500)
     wet = np.stack([signal.fftconvolve(music[:, c], ir[:, c])[:N] for c in range(2)], axis=1)
     music = 0.6 * music + 0.4 * wet * rms(music) / rms(wet)
-    mix = music / rms(music) * 0.75 + rain / rms(rain) * 0.14
+    mix = music / rms(music) * 0.75 + rain / rms(rain) * 0.05
     mix = lp(mix, 9000)
     return (mix / rms(mix) * TARGET_RMS).astype(np.float32)
 
