@@ -23,7 +23,9 @@ jobs:
         run: |
           SEED=$(jq -r '.seed' job/job.json)
           SEC=$(jq -r '.loop_seconds // 10' job/job.json)
-          python render/video.py --seed "$SEED" --seconds "$SEC" --out loop.mp4 --thumb thumb.png
+          SCENE=$(jq -r '.scene // "window"' job/job.json)
+          if [ "$SCENE" = "lake" ]; then SCRIPT=render/lake.py; else SCRIPT=render/video.py; fi
+          python "$SCRIPT" --seed "$SEED" --seconds "$SEC" --out loop.mp4 --thumb thumb.png
           ls -la loop.mp4
       - uses: actions/upload-artifact@v4
         with:

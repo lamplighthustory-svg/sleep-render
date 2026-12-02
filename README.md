@@ -12,6 +12,7 @@ Edit `job/job.json` and push. GitHub Actions then:
 | field | meaning |
 |---|---|
 | `name` | output file name |
+| `scene` | `lake` (dreamy moonlit lotus lake, `render/lake.py`) or `window` (night window + diya, `render/video.py`) |
 | `hours` | final video length |
 | `audio_minutes` | unique audio before it loops (60 is a good default) |
 | `seed` | changes stars, hills, rain, and the whole melody |

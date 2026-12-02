@@ -1,9 +1,10 @@
 {
-  "name": "test_15min",
+  "name": "dreamy_lake_test_15min",
+  "scene": "lake",
   "hours": 0.25,
   "audio_minutes": 10,
   "seed": 1,
   "raag": "bhupali",
   "sa": 138.59,
-  "loop_seconds": 10
+  "loop_seconds": 30
 }
