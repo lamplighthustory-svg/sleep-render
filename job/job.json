@@ -1,8 +1,8 @@
 {
-  "name": "dreamy_lake_test_15min",
+  "name": "moonlit_lotus_lake_1h_bhupali",
   "scene": "lake",
-  "hours": 0.25,
-  "audio_minutes": 10,
+  "hours": 1,
+  "audio_minutes": 60,
   "seed": 1,
   "raag": "bhupali",
   "sa": 138.59,
