@@ -1,10 +1,10 @@
 {
-  "name": "moonlit_lotus_lake_1h_bhupali",
-  "scene": "lake",
+  "name": "rainy_window_1h_yaman",
+  "scene": "window",
   "hours": 1,
   "audio_minutes": 60,
-  "seed": 1,
-  "raag": "bhupali",
-  "sa": 138.59,
-  "loop_seconds": 30
+  "seed": 2,
+  "raag": "yaman",
+  "sa": 146.83,
+  "loop_seconds": 20
 }
